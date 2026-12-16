@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Gerhana</title>
+<meta name="claude:search" content="Aplikasi gerhana berbahasa Indonesia dengan tiga tab: kalender gerhana matahari dan bulan, visualisasi animasi gerhana dengan slider, dan panduan shalat gerhana (niat, tata cara, dalil). Tampilan gelap bergaya langit malam dengan aksen emas korona. Mirip aplikasi astronomi atau panduan ibadah.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;700&family=Amiri&display=swap">
+<style>
+:root{--bg:#e9edf5;--panel:#fff;--ink:#141a2b;--mute:#566079;--line:#d3d9e6;--gold:#b87400;--moon:#2f5f93;--ok:#1d7a4d;--no:#8a93a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1220;--panel:#151c30;--ink:#eef0f6;--mute:#9aa4bd;--line:#26304a;--gold:#f2b84b;--moon:#8fb4d9;--ok:#58c48f;--no:#6d7893;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1220;--panel:#151c30;--ink:#eef0f6;--mute:#9aa4bd;--line:#26304a;--gold:#f2b84b;--moon:#8fb4d9;--ok:#58c48f;--no:#6d7893;color-scheme:dark}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.2;margin:0}
+h1{font-size:30px;margin-bottom:4px}
+h2{font-size:22px;margin:22px 0 8px}
+p{margin:0 0 10px}
+.sub{color:var(--mute);margin-bottom:16px}
+section[hidden]{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mute);padding:12px 4px;font:600 14px system-ui,sans-serif;cursor:pointer;min-height:56px}
+nav button[aria-selected="true"]{color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#101523;font-weight:600}
+.ev{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+.ev .ico{width:44px;height:44px;flex:none}
+.ev h3{font-size:18px}
+.ev .d{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;margin-top:4px}
+.tag.yes{color:var(--ok)}.tag.maybe{color:var(--gold)}.tag.no{color:var(--no)}
+.cd{margin-left:auto;text-align:right;flex:none;font-family:Newsreader,serif;font-size:26px;line-height:1}
+.cd small{display:block;font:12px system-ui;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px;margin-top:14px}
+canvas{display:block;width:100%;aspect-ratio:1/0.8;background:#05070f;border-radius:10px}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input[type=range]{width:100%;accent-color:var(--gold);height:32px}
+.play{background:var(--gold);color:#101523;border:0;border-radius:8px;padding:10px 18px;font:600 15px system-ui;cursor:pointer;min-height:44px}
+#phase{font-family:Newsreader,serif;font-size:20px;margin:4px 0 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0 14px}
+summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+details > :last-child{margin-bottom:14px}
+.ar{font:28px/2 Amiri,"Noto Naskh Arabic",serif;direction:rtl;text-align:right;color:var(--gold);margin:0}
+.lat{font-style:italic;color:var(--mute)}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="tab-kalender">
+  <h1>Kalender Gerhana</h1>
+  <p class="sub">Gerhana mendatang dan apakah terlihat dari Indonesia.</p>
+  <div class="chips" role="group" aria-label="Filter">
+    <button class="chip" data-f="all" aria-pressed="true">Semua</button>
+    <button class="chip" data-f="vis" aria-pressed="false">Terlihat di Indonesia</button>
+  </div>
+  <div id="list"></div>
+  <p class="note">Data contoh untuk 2027–2029 dan hanya mencakup gerhana yang relevan untuk shalat. Sebelum dipakai, cocokkan tanggal, jam, dan visibilitas dengan NASA Eclipse (eclipse.gsfc.nasa.gov) dan BMKG.</p>
+</section>
+
+<section id="tab-visual" hidden>
+  <h1>Visualisasi</h1>
+  <p class="sub">Geser slider untuk melihat jalannya gerhana.</p>
+  <canvas id="cv" width="640" height="512" role="img" aria-label="Animasi gerhana"></canvas>
+  <div class="ctl">
+    <div class="row" id="modes">
+      <button class="chip" data-m="solar" aria-pressed="true">Gerhana Matahari</button>
+      <button class="chip" data-m="lunar" aria-pressed="false">Gerhana Bulan</button>
+    </div>
+    <div class="row" id="kinds"></div>
+    <input type="range" id="sl" min="0" max="100" value="0" aria-label="Progres gerhana">
+    <div class="row" style="margin:8px 0 0;align-items:center">
+      <button class="play" id="play">Putar</button>
+      <p id="phase" style="margin:0 0 0 6px"></p>
+    </div>
+  </div>
+  <p class="note" id="explain"></p>
+</section>
+
+<section id="tab-shalat" hidden>
+  <h1>Shalat Gerhana</h1>
+  <p class="sub">Shalat sunnah saat gerhana matahari (kusuf) dan gerhana bulan (khusuf).</p>
+  <details open><summary>Hukum dan waktu</summary>
+    <p>Hukumnya sunnah muakkadah. Dilakukan sejak gerhana mulai terlihat sampai gerhana selesai. Boleh dikerjakan berjamaah di masjid atau lapangan, boleh juga sendiri. Tidak ada azan dan iqamah, tetapi dianjurkan seruan <em>“Ash-shalātu jāmi‘ah”</em> untuk mengumpulkan jamaah.</p>
+  </details>
+  <details><summary>Niat</summary>
+    <h3>Gerhana matahari</h3>
+    <p class="ar">أُصَلِّي سُنَّةَ الْكُسُوفِ رَكْعَتَيْنِ لِلّٰهِ تَعَالَى</p>
+    <p class="lat">Ushalli sunnatal kusūfi rak‘ataini lillāhi ta‘ālā.</p>
+    <p>Saya berniat shalat sunnah gerhana matahari dua rakaat karena Allah Ta‘ala.</p>
+    <h3 style="margin-top:14px">Gerhana bulan</h3>
+    <p class="ar">أُصَلِّي سُنَّةَ الْخُسُوفِ رَكْعَتَيْنِ لِلّٰهِ تَعَالَى</p>
+    <p class="lat">Ushalli sunnatal khusūfi rak‘ataini lillāhi ta‘ālā.</p>
+    <p>Saya berniat shalat sunnah gerhana bulan dua rakaat karena Allah Ta‘ala.</p>
+    <p>Imam menambahkan “imāman”, makmum menambahkan “ma’mūman” sebelum “lillāhi ta‘ālā”. Niat cukup di dalam hati; lafaz ini sebagai pendamping.</p>
+  </details>
+  <details><summary>Tata cara</summary>
+    <p>Dua rakaat. Setiap rakaat ada <strong>dua kali berdiri dan dua kali rukuk</strong>.</p>
+    <ol class="steps">
+      <li><strong>Rakaat pertama, berdiri pertama.</strong> Niat, takbiratul ihram, doa iftitah, ta‘awudz, Al-Fatihah, lalu surah yang panjang.</li>
+      <li><strong>Rukuk pertama.</strong> Rukuk lama sambil bertasbih (<em>Subhāna rabbiyal ‘azhīm</em>).</li>
+      <li><strong>I‘tidal, lalu berdiri kedua.</strong> Bangun sambil membaca <em>Sami‘allāhu liman ḥamidah</em>, tidak langsung sujud. Baca Al-Fatihah dan surah yang agak lebih pendek.</li>
+      <li><strong>Rukuk kedua.</strong> Rukuk lagi, lebih singkat dari rukuk pertama.</li>
+      <li><strong>I‘tidal, sujud, duduk di antara dua sujud, sujud kedua.</strong> Dilakukan seperti shalat biasa, tetapi sujud dianjurkan lebih lama.</li>
+      <li><strong>Rakaat kedua.</strong> Ulangi pola yang sama: dua kali berdiri dan dua kali rukuk, bacaan sedikit lebih pendek dari rakaat pertama.</li>
+      <li><strong>Tasyahud akhir dan salam.</strong></li>
+    </ol>
+    <p style="margin-top:10px">Sebagian ulama (misalnya mazhab Syafi‘i) menganjurkan bacaan berdiri pertama kira-kira sepanjang Al-Baqarah, lalu makin pendek pada berdiri berikutnya. Jika tidak mampu, bacalah surah yang sanggup dibaca jamaah.</p>
+  </details>
+  <details><summary>Khutbah dan amalan lain</summary>
+    <p>Setelah salam, imam menyampaikan dua khutbah yang berisi pengingat, ajakan bertakwa, dan istighfar. Selama gerhana, perbanyak takbir, doa, istighfar, dzikir, dan sedekah.</p>
+  </details>
+  <details><summary>Dalil</summary>
+    <p>Hadits dari Abu Musa dan ‘Aisyah r.a. (HR. Bukhari dan Muslim), diringkas: matahari dan bulan adalah dua tanda kebesaran Allah. Keduanya tidak gerhana karena kematian atau kelahiran seseorang. Jika kalian melihatnya, berdoalah, bertakbir, shalatlah, dan bersedekahlah.</p>
+    <p>Nabi ﷺ pernah shalat gerhana dengan dua rakaat, masing-masing dua rukuk, dan berdiri sangat lama (HR. Bukhari dan Muslim).</p>
+  </details>
+  <p class="note">Rincian bacaan dan panjang surah bisa berbeda antar mazhab. Rujuk Kemenag, BMKG untuk jadwal, atau ustaz yang Anda percaya.</p>
+</section>
+</main>
+
+<nav role="tablist" aria-label="Menu utama">
+  <button role="tab" data-t="kalender" aria-selected="true">Kalender</button>
+  <button role="tab" data-t="visual" aria-selected="false">Visualisasi</button>
+  <button role="tab" data-t="shalat" aria-selected="false">Shalat</button>
+</nav>
+
+<script>
+// ---------- Tab ----------
+const tabs=document.querySelectorAll('nav button');
+function show(t){
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  ['kalender','visual','shalat'].forEach(n=>document.getElementById('tab-'+n).hidden=n!==t);
+  if(t==='visual')draw();
+  window.scrollTo(0,0);
+}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+// ---------- Kalender ----------
+const EV=[
+ ['2027-02-06','solar','Gerhana Matahari Cincin','no','Terlihat di Amerika Selatan dan Afrika.'],
+ ['2027-08-02','solar','Gerhana Matahari Total','no','Jalur totalitas melintasi Spanyol, Afrika Utara, dan Timur Tengah.'],
+ ['2028-01-12','lunar','Gerhana Bulan Sebagian','no','Terlihat di benua Amerika, Eropa, dan Afrika.'],
+ ['2028-01-26','solar','Gerhana Matahari Cincin','no','Terlihat di Amerika Selatan dan Eropa barat daya.'],
+ ['2028-07-06','lunar','Gerhana Bulan Sebagian','maybe','Terlihat di Asia, Australia, dan Afrika. Cek jam setempat di BMKG.'],
+ ['2028-07-22','solar','Gerhana Matahari Total','maybe','Totalitas di Australia dan Selandia Baru. Sebagian wilayah Indonesia mungkin melihat gerhana sebagian.'],
+ ['2028-12-31','lunar','Gerhana Bulan Total','yes','Terlihat luas di Asia dan Australia, termasuk Indonesia.'],
+ ['2029-06-26','lunar','Gerhana Bulan Total','no','Terlihat di Amerika, Eropa, dan Afrika.'],
+ ['2029-12-20','lunar','Gerhana Bulan Total','no','Terlihat di Amerika, Eropa, dan Afrika.']
+];
+const LBL={yes:'Kemungkinan besar terlihat di Indonesia',maybe:'Mungkin terlihat, cek BMKG',no:'Tidak terlihat di Indonesia'};
+const icon=k=>k==='solar'
+ ?'<svg class="ico" viewBox="0 0 44 44"><circle cx="22" cy="22" r="14" fill="#f2b84b"/><circle cx="27" cy="20" r="13" fill="#0d1220"/></svg>'
+ :'<svg class="ico" viewBox="0 0 44 44"><circle cx="22" cy="22" r="14" fill="#8fb4d9"/><path d="M22 8a14 14 0 0 1 0 28z" fill="#7b2d20"/></svg>';
+let filt='all';
+function renderList(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const fmt=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const out=EV.filter(e=>new Date(e[0]+'T00:00')>=today&&(filt==='all'||e[3]!=='no')).map(e=>{
+    const dt=new Date(e[0]+'T00:00');
+    const days=Math.round((dt-today)/864e5);
+    return `<article class="ev">${icon(e[1])}<div><h3>${e[2]}</h3><div class="d">${fmt.format(dt)}</div><div class="d">${e[4]}</div><span class="tag ${e[3]}">${LBL[e[3]]}</span></div><div class="cd">${days}<small>hari lagi</small></div></article>`;
+  }).join('');
+  document.getElementById('list').innerHTML=out||'<p class="sub">Tidak ada gerhana yang cocok. Ganti filter ke “Semua”.</p>';
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+  filt=b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  renderList();
+});
+renderList();
+
+// ---------- Visualisasi ----------
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const sl=document.getElementById('sl'),phaseEl=document.getElementById('phase'),expl=document.getElementById('explain');
+let mode='solar',kind='total',playing=false,dir=1,raf=0;
+const KINDS={solar:[['total','Total'],['annular','Cincin'],['partial','Sebagian']],lunar:[['total','Total'],['partial','Sebagian']]};
+const EXPL={
+ solar:'Gerhana matahari terjadi saat Bulan berada tepat di antara Matahari dan Bumi. Saat total, Bulan tampak sedikit lebih besar dari Matahari sehingga korona terlihat. Saat cincin, Bulan tampak lebih kecil dan menyisakan lingkaran cahaya.',
+ lunar:'Gerhana bulan terjadi saat Bulan masuk ke bayangan Bumi. Bayangan inti (umbra) membuat Bulan tampak merah tembaga karena cahaya Matahari dibiaskan atmosfer Bumi.'
+};
+function buildKinds(){
+  const el=document.getElementById('kinds');
+  if(!KINDS[mode].some(k=>k[0]===kind))kind='total';
+  el.innerHTML=KINDS[mode].map(k=>`<button class="chip" data-k="${k[0]}" aria-pressed="${k[0]===kind}">${k[1]}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;buildKinds();draw();});
+  expl.textContent=EXPL[mode];
+}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;
+  document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  buildKinds();draw();
+});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function draw(){
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2,p=sl.value/100;
+  ctx.clearRect(0,0,W,H);
+  if(mode==='solar'){
+    const R=90,Rm=kind==='annular'?R*0.9:R*1.05,oy=kind==='partial'?R*0.95:0;
+    const mx=cx+(p-0.5)*2*(R+Rm+70),my=cy+oy*0.5;
+    const d=Math.hypot(mx-cx,my-cy+oy*0.5-oy*0.5+oy*0.5*0);
+    const dd=Math.hypot(mx-cx,my-cy);
+    const cover=clamp((R+Rm-dd)/(2*Math.min(R,Rm)),0,1);
+    const dark=kind==='partial'?cover*0.45:cover*0.95;
+    ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=`rgba(40,70,140,${0.55*(1-dark)})`;ctx.fillRect(0,0,W,H);
+    const total=kind==='total'&&dd<=Rm-R+6;
+    if(total){
+      const g=ctx.createRadialGradient(cx,cy,R,cx,cy,R*2.6);
+      g.addColorStop(0,'rgba(255,240,200,.9)');g.addColorStop(.3,'rgba(255,200,100,.35)');g.addColorStop(1,'rgba(255,200,100,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*2.6,0,7);ctx.fill();
+    }
+    ctx.fillStyle='#ffc247';ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+    ctx.fillStyle='#05070f';ctx.beginPath();ctx.arc(mx,my,Rm,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(mx,my,Rm,0,7);ctx.stroke();
+    let t='Belum gerhana';
+    if(cover>0&&cover<0.97||(cover>=0.97&&kind==='partial'))t=p<0.5?'Gerhana sebagian (awal)':'Gerhana sebagian (akhir)';
+    if(cover>=0.97&&kind!=='partial')t=total?'Puncak: totalitas':kind==='annular'?'Puncak: cincin api':'Hampir total';
+    if(cover>0&&cover<0.97&&p>0.45&&p<0.55&&kind==='partial')t='Puncak gerhana sebagian';
+    phaseEl.textContent=t;
+  }else{
+    const U=70,Pn=125,r=30,oy=kind==='partial'?U-r+20:0;
+    const mx=cx+(p-0.5)*2*(Pn+r+60),my=cy-oy;
+    ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
+    // bayangan Bumi
+    let g=ctx.createRadialGradient(cx,cy,U,cx,cy,Pn);
+    g.addColorStop(0,'rgba(120,130,170,.28)');g.addColorStop(1,'rgba(120,130,170,.05)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,Pn,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(180,190,220,.35)';ctx.setLineDash([5,5]);
+    ctx.beginPath();ctx.arc(cx,cy,U,0,7);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,Pn,0,7);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(200,210,240,.7)';ctx.font='14px system-ui';ctx.textAlign='center';
+    ctx.fillText('umbra',cx,cy+U+18);ctx.fillText('penumbra',cx,cy+Pn+18);
+    // bulan
+    ctx.fillStyle='#dcd8cc';ctx.beginPath();ctx.arc(mx,my,r,0,7);ctx.fill();
+    ctx.save();ctx.beginPath();ctx.arc(mx,my,r,0,7);ctx.clip();
+    ctx.fillStyle='rgba(20,25,50,.28)';ctx.beginPath();ctx.arc(cx,cy,Pn,0,7);ctx.fill();
+    ctx.fillStyle='rgba(135,40,25,.88)';ctx.beginPath();ctx.arc(cx,cy,U,0,7);ctx.fill();
+    ctx.restore();
+    const dd=Math.hypot(mx-cx,my-cy);
+    let t='Bulan di luar bayangan';
+    if(dd<Pn+r)t='Memasuki penumbra';
+    if(dd<U+r)t='Memasuki umbra (sebagian)';
+    if(dd<=U-r)t='Totalitas: bulan merah';
+    if(kind==='partial'&&dd<U+r&&dd>U-r&&Math.abs(p-0.5)<0.06)t='Puncak gerhana sebagian';
+    phaseEl.textContent=t;
+  }
+}
+sl.oninput=()=>{stop();draw();};
+function stop(){playing=false;cancelAnimationFrame(raf);document.getElementById('play').textContent='Putar';}
+function tick(){
+  if(!playing)return;
+  let v=+sl.value+dir*0.35;
+  if(v>=100){v=100;dir=-1}else if(v<=0){v=0;dir=1}
+  sl.value=v;draw();raf=requestAnimationFrame(tick);
+}
+document.getElementById('play').onclick=()=>{
+  if(playing){stop();return;}
+  playing=true;document.getElementById('play').textContent='Jeda';tick();
+};
+buildKinds();draw();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+</body>
+</html>
